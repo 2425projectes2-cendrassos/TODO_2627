@@ -38,11 +38,11 @@ jobs:
       - name: Instal·la dependències JavaScript
         run: npm ci
 
-      - name: Executa les proves de Laravel
-        run: php artisan test
-
       - name: Compila els assets de Vue amb Vite
         run: npm run build
+
+      - name: Executa les proves de Laravel
+        run: php artisan test
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
