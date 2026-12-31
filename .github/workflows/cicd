@@ -1,0 +1,100 @@
+name: CI i CD Laravel + Vue
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+    steps:
+      - name: Descarrega el repositori
+        uses: actions/checkout@v7
+
+      - name: Prepara PHP i Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, pdo_sqlite
+          tools: composer:v2
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Instal·la dependències PHP
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepara la clau de Laravel per a les proves
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Instal·la dependències JavaScript
+        run: npm ci
+
+      - name: Executa les proves de Laravel
+        run: php artisan test
+
+      - name: Compila els assets de Vue amb Vite
+        run: npm run build
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: dinahosting
+    steps:
+      - name: Descarrega el repositori
+        uses: actions/checkout@v7
+
+      - name: Prepara PHP i Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring
+          tools: composer:v2
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Instal·la dependències de producció i compila Vue
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          npm ci
+          npm run build
+
+      - name: Configura SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Copia els fitxers al servidor
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          rsync -az --exclude='.git/' --exclude='.env' --exclude='node_modules/' --exclude='storage/' ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Executa les tasques de publicació al servidor
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && php artisan migrate --force && php artisan optimize"
