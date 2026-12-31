@@ -96,6 +96,7 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
+          shopt -s dotglob nullglob
           rsync -rlz  ./public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
           
       - name: Executa les tasques de publicació al servidor
