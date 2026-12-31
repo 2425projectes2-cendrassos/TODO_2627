@@ -82,24 +82,22 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Deploy files
+      - name: Copia els fitxers al servidor
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          mkdir -p /tmp/deploy-rest
-          tar \
-            --exclude='./.git' \
-            --exclude='./.env' \
-            --exclude='./node_modules' \
-            --exclude='./storage' \
-            --exclude='./public' \
-            -cf - . | tar -xf - -C /tmp/deploy-rest
+          rsync -rlz --no-perms --exclude='.git/' --exclude='.env' --exclude='node_modules/' --exclude='storage/' --exclude='public/' ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
-          scp -r /tmp/deploy-rest/. "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
-          scp -r ./public/. "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
-
+      - name: Copia els fitxers public
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -rlz  ./public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
+          
       - name: Executa les tasques de publicació al servidor
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
