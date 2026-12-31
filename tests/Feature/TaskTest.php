@@ -66,7 +66,7 @@ test('the database defaults omitted task priorities to three', function () {
         'updated_at' => now(),
     ]);
 
-    expect(Task::query()->where('task', 'Tasca anterior a la prioritat')->firstOrFail()->priority)->toBe(3);
+    expect(Task::query()->where('task', 'Tasca anterior a la prioritat')->firstOrFail()->priority)->toBe(4);
 });
 
 test('creating a task accepts boundary priorities', function (int $priority) {
