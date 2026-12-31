@@ -96,4 +96,4 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && $(which php85) artisan migrate --force && $(which php85) artisan optimize"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && PHP_BIN=\$(which php85) && \"\$PHP_BIN\" artisan migrate --force && \"\$PHP_BIN\" artisan optimize"
