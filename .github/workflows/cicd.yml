@@ -88,7 +88,7 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          rsync -az --exclude='.git/' --exclude='.env' --exclude='node_modules/'  ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          rsync -az --exclude='.git/' --exclude='.env' --exclude='node_modules/' --exclude='storage/' ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
       - name: Executa les tasques de publicació al servidor
         env:
@@ -96,4 +96,5 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && PHP_BIN=\$(which php85) && \"\$PHP_BIN\" artisan migrate --force && \"\$PHP_BIN\" artisan optimize"
+          run: |
+           ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && mkdir -p storage/framework/views && PHP_BIN=\$(which php85) && \"\$PHP_BIN\" artisan migrate --force && \"\$PHP_BIN\" artisan optimize"
