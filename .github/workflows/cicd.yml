@@ -82,13 +82,20 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Copia els fitxers al servidor
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      - name: Deploy files
         run: |
-          rsync -rlz --no-perms --exclude='.git/' --exclude='.env' --exclude='node_modules/' --exclude='storage/' ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          tar --exclude='./.git' \
+            --exclude='./.env' \
+            --exclude='./node_modules' \
+            --exclude='./storage' \
+            -czf /tmp/deploy.tar.gz .
+
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "tar --no-same-owner \
+                --no-same-permissions \
+                --no-overwrite-dir \
+                -xzf - -C '$DEPLOY_PATH'" \
+            < /tmp/deploy.tar.gz
 
       - name: Executa les tasques de publicació al servidor
         env:
