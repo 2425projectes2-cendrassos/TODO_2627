@@ -1,5 +1,4 @@
-name: CI i CD Laravel + Vue
-
+name: CICD
 on:
   push:
     branches: [main]
