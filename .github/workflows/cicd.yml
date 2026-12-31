@@ -97,7 +97,9 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           shopt -s dotglob nullglob
-          rsync -rlz  ./public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
+          rsync -rlz --no-perms \
+          --relative --no-implied-dirs \
+          public/* "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
           
       - name: Executa les tasques de publicació al servidor
         env:
