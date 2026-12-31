@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { about, legal } from '@/routes';
 </script>
 
+
 <template>
 
     <Head title="Qui som" />
