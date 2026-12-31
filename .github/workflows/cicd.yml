@@ -88,18 +88,17 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" 
+          mkdir -p /tmp/deploy-rest
+          tar \
+            --exclude='./.git' \
+            --exclude='./.env' \
+            --exclude='./node_modules' \
+            --exclude='./storage' \
+            --exclude='./public' \
+            -cf - . | tar -xf - -C /tmp/deploy-rest
 
-          rsync -rlz --no-perms \
-            --exclude='/.git/' \
-            --exclude='/.env' \
-            --exclude='/node_modules/' \
-            --exclude='/storage/' \
-            --exclude='/public/' \
-            ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
-
-          rsync -rlz --no-perms \
-            ./public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
+          scp -r /tmp/deploy-rest/. "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          scp -r ./public/. "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/public/"
 
       - name: Executa les tasques de publicació al servidor
         env:
