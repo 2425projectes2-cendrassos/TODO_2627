@@ -83,6 +83,10 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy files
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           tar --exclude='./.git' \
             --exclude='./.env' \
@@ -91,7 +95,7 @@ jobs:
             -czf /tmp/deploy.tar.gz .
 
           ssh "$DEPLOY_USER@$DEPLOY_HOST" \
-            "tar --no-same-owner \
+            "mkdir -p '$DEPLOY_PATH' && tar --no-same-owner \
                 --no-same-permissions \
                 --no-overwrite-dir \
                 -xzf - -C '$DEPLOY_PATH'" \
